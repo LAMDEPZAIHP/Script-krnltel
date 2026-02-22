@@ -1,0 +1,107 @@
+-- 🦊 FOX V4 - NO WHITELIST EDITION 🦊
+-- Chức năng: Kill All (Fling TP) + Music GUI
+repeat task.wait() until game:IsLoaded()
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+-- [ CONFIG ]
+local killAllActive = false
+local THEME_COLOR = Color3.fromRGB(255, 120, 0) -- Màu Cam Fox
+
+-- [ UI CONSTRUCTION ]
+local screenGui = Instance.new("ScreenGui", LocalPlayer.PlayerGui)
+screenGui.Name = "FoxV4_Public"
+screenGui.ResetOnSpawn = false
+
+local mainFrame = Instance.new("Frame", screenGui)
+mainFrame.Size = UDim2.new(0, 250, 0, 150)
+mainFrame.Position = UDim2.new(0.5, -125, 0.5, -75)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+mainFrame.Active = true
+mainFrame.Draggable = true
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 8)
+
+local stroke = Instance.new("UIStroke", mainFrame)
+stroke.Color = THEME_COLOR
+stroke.Thickness = 2
+
+local title = Instance.new("TextLabel", mainFrame)
+title.Size = UDim2.new(1, 0, 0, 35)
+title.Text = "🦊 FOX V4 (PUBLIC)"
+title.TextColor3 = THEME_COLOR
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 16
+title.BackgroundTransparency = 1
+
+local function createBtn(y, text)
+    local btn = Instance.new("TextButton", mainFrame)
+    btn.Size = UDim2.new(0, 210, 0, 35)
+    btn.Position = UDim2.new(0, 20, 0, y)
+    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Font = Enum.Font.GothamBold
+    btn.Text = text
+    btn.TextSize = 13
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    return btn
+end
+
+local killBtn = createBtn(50, "💀 KILL ALL: OFF")
+local musicBtn = createBtn(95, "🎵 MUSIC GUI")
+
+-- [ LOGIC: KILL ALL (FLING + TP) ]
+killBtn.MouseButton1Click:Connect(function()
+    killAllActive = not killAllActive
+    killBtn.Text = killAllActive and "💀 KILL ALL: ON" or "💀 KILL ALL: OFF"
+    killBtn.TextColor3 = killAllActive and THEME_COLOR or Color3.new(1, 1, 1)
+end)
+
+-- Vòng lặp xử lý Fling và Teleport
+task.spawn(function()
+    while true do
+        task.wait(0.1)
+        if killAllActive then
+            local char = LocalPlayer.Character
+            local root = char and char:FindFirstChild("HumanoidRootPart")
+            
+            if root then
+                -- Bật Noclip tạm thời để không bị kẹt khi TP
+                for _, part in pairs(char:GetDescendants()) do
+                    if part:IsA("BasePart") then part.CanCollide = false end
+                end
+
+                -- Quét và di chuyển tới mục tiêu
+                for _, p in pairs(Players:GetPlayers()) do
+                    if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                        if not killAllActive then break end
+                        
+                        -- Tạo lực văng (Fling)
+                        root.Velocity = Vector3.new(0, 5000, 0)
+                        root.RotVelocity = Vector3.new(0, 5000, 0)
+                        
+                        -- Áp sát mục tiêu
+                        root.CFrame = p.Character.HumanoidRootPart.CFrame
+                        task.wait(0.15) -- Dừng lại một chút để đảm bảo mục tiêu bị văng đi
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- [ LOGIC: MUSIC ]
+musicBtn.MouseButton1Click:Connect(function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/Roblox-HttpSpy/my-Garbage/refs/heads/main/FeMusicExploit.lua"))()
+end)
+
+-- Phím tắt đóng mở GUI (Phím Right Control)
+UserInputService.InputBegan:Connect(function(input, gpe)
+    if not gpe and input.KeyCode == Enum.KeyCode.RightControl then
+        mainFrame.Visible = not mainFrame.Visible
+    end
+end)
+
+print("Fox v4 Public Loaded! No Whitelist needed.")
